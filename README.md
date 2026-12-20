@@ -1,334 +1,526 @@
-# Electricity Demand Forecasting Using Deep Learning and Big Data Analytics
+# Stock Market Forecasting Using Big Data and Sentiment Analysis
 
 ## Project Overview
 
-The project investigates the application of deep learning and distributed computing architectures to electricity demand forecasting using historical European energy data.
+This project was developed as part of my MSc in Data Analytics at CCT College Dublin in 2026.
 
-The primary focus is on predicting electricity demand in Ireland using Long Short-Term Memory (LSTM) neural networks. The project also explores multi-country electricity demand forecasting using Gated Recurrent Unit (GRU) networks and hybrid CNN-RNN architectures.
+The project focuses on developing an end-to-end big data analytics pipeline for stock market forecasting by integrating historical stock prices, social media sentiment analysis, distributed computing and machine learning techniques.
 
-Additionally, the project investigates how Hadoop and Apache Spark can support scalable energy data storage, processing and predictive analytics.
+The system combines MongoDB and MySQL for data storage, Apache Spark for data processing, and statistical and deep learning models for short-term stock price forecasting.
+
+Additionally, real-time streaming analytics, database performance benchmarking and an interactive Streamlit dashboard were developed to demonstrate the practical application of modern big data technologies.
 
 ## Project Objectives
 
-- Analyse historical electricity demand patterns in Ireland.
-- Explore hourly, daily and seasonal electricity consumption trends.
-- Develop deep learning models for electricity demand forecasting.
-- Compare electricity demand patterns across European countries.
-- Evaluate traditional statistical and neural network forecasting approaches.
-- Investigate scalable data storage and distributed processing architectures.
-- Visualise actual and predicted electricity demand.
-- Identify computational limitations and opportunities for future optimisation.
+- Collect, store and process structured and semi-structured financial data.
+- Implement database storage solutions using MongoDB and MySQL.
+- Apply Apache Spark for big data processing and transformation.
+- Perform exploratory data analysis and data wrangling.
+- Conduct sentiment analysis on stock-related tweets.
+- Develop forecasting features using historical stock prices and sentiment information.
+- Implement and compare statistical and deep learning forecasting models.
+- Generate 1-day, 3-day and 5-day stock price forecasts.
+- Evaluate forecasting performance using RMSE.
+- Implement streaming analytics using Apache Spark and a public API.
+- Benchmark database performance using YCSB.
+- Develop an interactive dashboard to communicate analytical results.
 
 ## Dataset
 
-The dataset is derived from the ENTSO-E Transparency Platform and contains historical electricity data across multiple European countries.
+The project combines two primary datasets containing historical financial information and social media content.
 
-| Attribute | Description |
+| Dataset | Description | Storage |
+|---|---|---|
+| Stock Price Data | Historical daily stock market information | MySQL |
+| Stock Tweet Data | Stock-related tweets and company references | MongoDB |
+
+### Selected Companies
+
+| Company | Stock Symbol |
 |---|---|
-| Dataset | European Electricity Time Series |
-| Data Source | ENTSO-E / Open Power System Data |
-| File | time_series_60min_singleindex_filtered.csv |
-| Time Period | January 2015 – September 2020 |
-| Dataset Size | Approximately 50,000 hourly observations |
-| Frequency | 60 minutes |
-| Timestamp | UTC |
-| Primary Target | Actual electricity demand |
-| Primary Country | Ireland |
+| Apple | AAPL |
+| Amazon | AMZN |
+| Google | GOOG |
+| Microsoft | MSFT |
+| Tesla | TSLA |
 
-**Data Sources:**
+### Stock Market Features
 
-- [ENTSO-E Transparency Platform](https://transparency.entsoe.eu/)
-- [Open Power System Data](https://open-power-system-data.org/)
+- Date
+- Open Price
+- High Price
+- Low Price
+- Close Price
+- Adjusted Close Price
+- Trading Volume
 
-### Selected Countries
+### Social Media Features
 
-| Country | Country Code |
-|---|---|
-| Ireland | IE |
-| Austria | AT |
-| Belgium | BE |
-| Bulgaria | BG |
-| Germany | DE |
-| Denmark | DK |
-| France | FR |
-| Greece | GR |
+- Tweet content
+- Company references
+- Sentiment scores
+- Daily aggregated sentiment
 
-### Dataset Features
+## System Architecture
 
-- UTC timestamp
-- Actual electricity demand
-- Forecast electricity demand
-- Wind energy generation
-- Year
-- Month
-- Day
-- Hour
+The project integrates multiple technologies into a complete data analytics pipeline.
 
-The primary LSTM forecasting model uses actual electricity demand as a univariate time series input.
+```mermaid
+flowchart TD
+    A[Stock Tweet Dataset] --> C[MongoDB]
+    B[Stock Price Dataset] --> D[MySQL]
+    C --> E[Apache Spark]
+    D --> E
+    E --> F[Data Processing]
+    F --> G[Sentiment Analysis]
+    G --> H[Feature Engineering]
+    H --> I[Forecasting Models]
+    I --> J[Model Evaluation]
+    J --> K[CSV Outputs]
+    J --> L[Streamlit Dashboard]
+    L --> M[End User]
+```
 
 ## Project Methodology
 
-### 1. Data Preparation and Preprocessing
+### 1. Data Storage and Big Data Infrastructure
 
-The raw electricity dataset was processed and transformed into a suitable format for time series analysis and neural network training.
+#### MongoDB
 
-The preprocessing workflow included:
+MongoDB was implemented to store semi-structured social media data.
 
-- Missing value identification and handling
-- Timestamp conversion
-- UTC time standardisation
-- Country-specific data filtering
-- Feature extraction
-- Data normalisation using MinMaxScaler
-- Training and testing data preparation
-- Sliding window sequence generation
-- Reshaping data for neural network input
+The document-oriented database architecture provides flexibility for storing tweet content and associated metadata.
+
+The implementation included:
+
+- MongoDB database configuration
+- Collection creation
+- Tweet data ingestion using Python and PyMongo
+- Data storage and retrieval
+- Preparation of tweet data for sentiment analysis
+
+#### MySQL
+
+MySQL was implemented to manage structured historical stock price data.
+
+The relational database architecture supports consistent data organisation and efficient querying.
+
+The implementation included:
+
+- MySQL database configuration
+- Company-specific table creation
+- CSV data ingestion
+- SQL queries
+- Historical stock price retrieval
+- Database storage verification
+
+#### Apache Spark
+
+Apache Spark was used as the primary big data processing framework.
+
+The implementation included:
+
+- Spark Session configuration
+- Data loading
+- Spark DataFrames
+- Resilient Distributed Datasets (RDDs)
+- Spark SQL
+- Data transformations
+- Data aggregation
+- Feature engineering
+- Streaming analytics
+
+Apache Spark was selected because of its distributed computing capabilities, scalability and support for multiple analytical workloads.
 
 ### 2. Exploratory Data Analysis (EDA)
 
-Exploratory data analysis was conducted to identify electricity consumption patterns, temporal dependencies and seasonal variations.
+Exploratory data analysis was conducted to understand historical stock market behaviour and identify relevant forecasting patterns.
 
 The analysis included:
 
-- Historical electricity demand trends
-- Hourly electricity consumption patterns
-- Daily and monthly demand variations
-- Seasonal electricity demand analysis
-- Electricity demand distribution
-- Multi-country electricity comparisons
-- Actual and forecast electricity demand comparisons
-- Wind energy generation analysis
+- Historical stock price trends
+- Closing price comparisons
+- Minimum and maximum stock prices
+- Trading volume analysis
+- Stock price distributions
+- Daily price fluctuations
+- Volatility analysis
+- Cross-company comparisons
+- Identification of unusual market behaviour
 
-Interactive and static visualisations were used to explore relationships between different energy variables.
+### 3. Data Cleaning and Preprocessing
 
-### 3. Feature Engineering
+The datasets were prepared for statistical modelling and machine learning.
 
-Time-based features were extracted from the original timestamp column to support exploratory analysis and model development.
+The preprocessing workflow included:
 
-These features included:
+- Date format conversion
+- Missing value identification
+- Duplicate record removal
+- Column name standardisation
+- Data type conversion
+- Company-specific data filtering
+- Dataset integration
+- Data normalisation using MinMaxScaler
+- Training and testing data preparation
 
-- Year
-- Month
-- Day
-- Hour
-- Day of the week
-- Year-month combinations
+### 4. Sentiment Analysis
 
-A sliding window approach was implemented to transform historical electricity demand into sequential inputs for neural network models.
+Sentiment analysis was performed on stock-related tweets to investigate public opinion and market sentiment.
+
+The sentiment analysis workflow included:
+
+1. Tweet data collection and retrieval.
+2. Text preprocessing and cleaning.
+3. Sentiment score calculation.
+4. Daily sentiment aggregation.
+5. Integration of sentiment information with historical stock prices.
+
+The resulting sentiment features provided additional context for financial data analysis beyond historical price movements.
+
+### 5. Feature Engineering
+
+Additional analytical features were generated to capture market trends, historical dependencies and sentiment information.
+
+| Feature | Purpose |
+|---|---|
+| Daily Returns | Measure daily stock price changes |
+| Rolling Averages | Identify underlying market trends |
+| Lagged Closing Prices | Capture historical price dependencies |
+| Aggregated Sentiment Scores | Represent public market sentiment |
+
+These features created a richer analytical dataset for forecasting and financial market analysis.
 
 ## Forecasting Models
 
-### Long Short-Term Memory (LSTM)
+Four forecasting models were implemented and investigated.
 
-LSTM was selected as the primary forecasting model for Ireland because of its ability to learn temporal dependencies and sequential patterns in time series data.
+### ARMA — AutoRegressive Moving Average
 
-| Parameter | Configuration |
-|---|---|
-| Target Country | Ireland |
-| Input Variable | Actual electricity demand |
-| Sequence Length | 40 time steps |
-| Batch Size | 32 |
-| Data Scaling | MinMaxScaler |
-| Train-Test Split | 80/20 |
-| Framework | TensorFlow / Keras |
-| Forecasting Approach | Univariate time series |
+ARMA was selected as a traditional statistical forecasting baseline for stationary time series data.
 
-The model uses the previous 40 hourly observations to predict the next electricity demand value.
+### ARIMA — AutoRegressive Integrated Moving Average
 
-Predicted values were inverse-transformed to their original scale and compared against actual electricity demand.
+ARIMA was implemented to address non-stationary time series through differencing and historical pattern analysis.
 
-### Gated Recurrent Unit (GRU)
+### SARIMA — Seasonal AutoRegressive Integrated Moving Average
 
-A GRU-based model was developed to extend electricity demand forecasting across eight European countries.
+SARIMA extends ARIMA by incorporating seasonal components to capture recurring patterns within historical stock prices.
 
-The model architecture included:
+### LSTM — Long Short-Term Memory
 
-- Bidirectional GRU layers
-- RepeatVector
-- TimeDistributed Dense layer
-- Encoder-decoder architecture
-- Sequential input processing
+LSTM was implemented as the deep learning component of the project.
 
-GRU was selected to explore an alternative recurrent neural network architecture with lower computational complexity than a comparable LSTM model.
+The neural network architecture was selected because of its ability to learn sequential dependencies and nonlinear relationships within historical financial data.
 
-The model supported comparative analysis of electricity demand patterns across multiple countries.
+### Model Comparison
 
-### Hybrid CNN-RNN Model
-
-A hybrid CNN-RNN architecture was explored to combine convolutional feature extraction with recurrent temporal learning.
-
-The CNN component focuses on identifying local patterns and short-term fluctuations, while the recurrent component learns sequential relationships.
-
-### Traditional Forecasting Models
-
-Traditional forecasting approaches were also considered for comparison with deep learning models.
-
-These included:
-
-- ARIMA
-- Feedforward Neural Networks
-
-The comparison focused on the ability of different forecasting approaches to capture temporal and nonlinear electricity demand patterns.
+| Model | Model Type | Application |
+|---|---|---|
+| ARMA | Statistical | Baseline forecasting |
+| ARIMA | Statistical | Non-stationary time series forecasting |
+| SARIMA | Statistical | Seasonal forecasting |
+| LSTM | Deep Learning | Nonlinear sequential forecasting |
 
 ## Model Evaluation and Results
 
-Model performance was evaluated through training loss analysis and comparisons between actual and predicted electricity demand.
+Root Mean Squared Error (RMSE) was used as the primary evaluation metric to measure forecasting errors.
 
-### LSTM Training Results
+Lower RMSE values indicate smaller prediction errors.
 
-| Metric | Reported Result |
-|---|---:|
-| Initial Training Loss | 0.0113 |
-| Final Training Loss | 0.00045 |
-| Input Sequence Length | 40 hours |
+### Statistical Model Performance
 
-The reduction in training loss indicates that the model learned patterns within the training dataset.
+| Company | ARMA RMSE | ARIMA RMSE | SARIMA RMSE | Best Statistical Model |
+|---|---:|---:|---:|---|
+| AAPL | 8.842 | 723.317 | 10.906 | ARMA |
+| AMZN | 3.906 | 913.568 | 23.011 | ARMA |
+| GOOG | 10.446 | 348.255 | 5.190 | SARIMA |
+| TSLA | 52.899 | 1260.942 | 32.147 | SARIMA |
+| MSFT | 5.774 | 920.601 | 12.031 | ARMA |
 
-The predicted electricity demand generally followed historical consumption trends. However, sudden demand changes and irregular peaks remained challenging for the univariate forecasting approach.
+The statistical model comparison demonstrated that no single forecasting model performed best across all five companies.
 
-Further evaluation using independent test metrics and baseline comparisons would be required to establish forecasting accuracy more conclusively.
+- ARMA achieved the lowest RMSE for Apple, Amazon and Microsoft.
+- SARIMA achieved the lowest RMSE for Google and Tesla.
+- ARIMA produced substantially higher errors in the reported experiments and requires further investigation.
 
-## Big Data Architecture
+LSTM was also investigated as a deep learning forecasting approach. However, its RMSE results are not included in the statistical model comparison table.
 
-The project investigated a scalable architecture for extending the existing electricity forecasting pipeline to distributed computing environments.
+## Short-Term Stock Price Forecasting
 
-### Proposed Data Processing Pipeline
+The forecasting pipeline generated stock price predictions for three prediction horizons:
 
-**ENTSO-E Energy Dataset**
+- 1-day forecast
+- 3-day forecast
+- 5-day forecast
 
-↓
+### Example Forecast Results
 
-**Data Ingestion – CSV / Local Storage**
+| Company | 1-Day Forecast | 3-Day Forecast | 5-Day Forecast |
+|---|---:|---:|---:|
+| AAPL | 132.8405 | 132.8051 | 132.8000 |
+| AMZN | 162.9233 | 162.9059 | 162.8985 |
+| GOOG | 87.4222 | 87.4631 | 87.4694 |
+| MSFT | 222.1203 | 222.1923 | 222.2039 |
+| TSLA | 235.1785 | 235.1862 | 235.1866 |
 
-↓
+These historical experimental forecasts demonstrate the application of time series modelling across multiple companies and prediction horizons.
 
-**Hadoop Distributed File System (HDFS)**
+## Real-Time Streaming Analytics
 
-↓
+A streaming analytics component was implemented using Apache Spark and the Open-Meteo public weather API.
 
-**Apache Spark – Data Processing and Feature Engineering**
+The purpose of this experiment was to demonstrate near-real-time data ingestion and processing capabilities.
 
-↓
+### Streaming Workflow
 
-**Sequence Generation and Normalisation**
+```mermaid
+flowchart TD
+    A[Open-Meteo API] --> B[Python Data Acquisition]
+    B --> C[Spark Streaming]
+    C --> D[Data Transformation]
+    D --> E[Real-Time Analytical Output]
+```
 
-↓
+The streaming experiment included:
 
-**Deep Learning – LSTM / GRU / CNN-RNN**
+- Public API integration
+- Periodic data acquisition
+- Temperature monitoring
+- Wind speed monitoring
+- Streaming data ingestion
+- Near-real-time data transformation
+- Analytical output generation
 
-↓
+Although weather data was used for demonstration purposes, the same architecture could be adapted to live financial market data, social media feeds and other streaming applications.
 
-**Electricity Demand Forecasting**
+**API Source:** [Open-Meteo](https://open-meteo.com/)
 
-↓
+## Database Performance Benchmarking
 
-**Data Visualisation and Model Evaluation**
+Yahoo Cloud Serving Benchmark (YCSB) was used to investigate the performance characteristics of MongoDB and MySQL.
 
-### Hadoop Distributed File System (HDFS)
+The benchmarking process focused on:
 
-Hadoop HDFS was investigated as a scalable storage solution for large energy datasets.
+- Database loading performance
+- Insert operations
+- Read operations
+- Update operations
+- Throughput
+- Average latency
+- Minimum and maximum latency
+- 95th and 99th percentile latency
 
-The proposed storage architecture supports:
+### Benchmark Configuration
 
-- Distributed data storage
-- Country-based data partitioning
-- Year-based data partitioning
-- Parallel data access
-- Fault tolerance
-- Horizontal scalability
+| Parameter | Configuration |
+|---|---|
+| Benchmark Tool | YCSB 0.17.0 |
+| Workload | Workload A |
+| Record Count | 1,000 |
+| Operation Count | 1,000 |
+| Database Systems | MongoDB and MySQL |
 
-### Apache Spark
+### Insert Performance
 
-Apache Spark was investigated as a distributed processing framework for extending the existing Python-based preprocessing pipeline.
+| Database | Insert Operations | Average Insert Latency |
+|---|---:|---:|
+| MongoDB | 1,000 | 527.06 μs |
+| MySQL | 1,000 | 3,346.44 μs |
 
-Potential applications included:
+The recorded insert benchmark showed lower average insertion latency for MongoDB under the tested configuration.
 
-- Large-scale data ingestion
-- Distributed data cleaning
-- Timestamp processing
-- Feature engineering
-- Hourly and daily demand aggregation
-- Country-based grouping
-- Preparation of machine learning datasets
+The mixed read and update experiments also demonstrated differences in database performance. These results highlight the importance of selecting database technologies according to data structures, workload requirements and application characteristics.
 
-The implemented forecasting experiments were conducted locally using Python and TensorFlow. Hadoop and Spark were evaluated as architectural extensions for future distributed execution.
+Benchmark results are specific to the local experimental environment and should not be interpreted as universal database performance rankings.
+
+## Interactive Streamlit Dashboard
+
+An interactive dashboard was developed using Streamlit to present forecasting results and model evaluation metrics.
+
+### Dashboard Features
+
+- Company selection
+- 1-day, 3-day and 5-day stock price forecasts
+- Cross-company forecast comparisons
+- RMSE comparison charts
+- Best-performing statistical model identification
+- Model performance summaries
+- Interactive data tables
+- Financial data visualisation
+
+The dashboard provides an accessible interface for exploring analytical results without directly interacting with the underlying Python code.
+
+### Running the Dashboard
+
+Clone the project repository:
+
+```bash
+git clone https://github.com/Chakuunaa/BD_ADA_CA2sem2.git
+cd BD_ADA_CA2sem2
+```
+
+Install Streamlit if required:
+
+```bash
+pip install streamlit
+```
+
+Run the dashboard application:
+
+```bash
+streamlit run dashboard.py
+```
+
+Open the dashboard in a web browser:
+
+```text
+http://localhost:8501
+```
+
+Additional Python dependencies and database configuration may be required to reproduce the complete analytical pipeline.
 
 ## Data Visualisation
 
-The project used static and interactive visualisations to communicate electricity demand patterns and forecasting results.
+Static and interactive visualisations were developed throughout the project to communicate analytical findings.
 
-Visualisations included:
+The visualisations included:
 
-- Electricity demand time series
-- Actual versus predicted electricity demand
-- Multi-country electricity comparisons
-- Seasonal electricity consumption patterns
-- Training loss curves
-- Electricity demand distribution
-- Electricity generation and forecast comparisons
-
-These visualisations support the interpretation of complex time series data and model behaviour.
+- Historical stock price trends
+- Stock price comparisons across companies
+- Stock market volatility analysis
+- Sentiment analysis results
+- Actual and predicted stock prices
+- Short-term forecast comparisons
+- RMSE model comparisons
+- Database performance analysis
+- Interactive financial dashboards
 
 ## Technologies and Tools
 
 | Category | Technologies |
 |---|---|
-| Programming | Python |
+| Programming Language | Python, SQL |
+| Big Data Processing | Apache Spark, PySpark |
+| NoSQL Database | MongoDB, PyMongo |
+| Relational Database | MySQL |
 | Data Processing | Pandas, NumPy |
+| Statistical Modelling | Statsmodels |
 | Deep Learning | TensorFlow, Keras |
-| Neural Networks | LSTM, GRU, CNN-RNN |
-| Time Series Analysis | ARIMA, Statsmodels |
+| Forecasting Models | ARMA, ARIMA, SARIMA, LSTM |
 | Data Preprocessing | Scikit-learn |
-| Data Visualisation | Matplotlib, Seaborn, Plotly |
-| Distributed Storage Architecture | Hadoop HDFS |
-| Distributed Processing Architecture | Apache Spark |
-| Development Environment | Jupyter Notebook |
-| Operating Environment | WSL, Ubuntu, Linux |
+| Natural Language Processing | Sentiment Analysis |
+| Streaming Analytics | Spark Streaming |
+| Database Benchmarking | YCSB |
+| API Integration | Open-Meteo API |
+| Data Visualisation | Matplotlib, Streamlit |
+| Development Environment | Jupyter Notebook, VS Code |
+| Operating Environment | Ubuntu, WSL2 |
 | Version Control | Git, GitHub |
+
+## Project Structure
+
+The project is organised into two primary analytical notebooks and a dashboard application.
+
+```text
+BD_ADA_CA2sem2/
+│
+├── data/
+│   ├── stockprice/
+│   ├── stocktweet.csv
+│   ├── daily_sentiment.csv
+│   ├── tweets_with_sentiment.csv
+│   ├── processed_tweet_counts/
+│   ├── five_company_forecast_1_3_5_days.csv
+│   └── five_company_model_comparison.csv
+│
+├── notebooks/
+│   ├── BigData_Data_Storage_and_Processing.ipynb
+│   └── Advanced_Data_Analytics.ipynb
+│
+├── dashboard.py
+└── README.md
+```
+
+### Big Data Storage and Processing Notebook
+
+- MongoDB implementation
+- MySQL implementation
+- Spark Session configuration
+- Data loading
+- Spark transformations
+- Distributed data processing
+
+### Advanced Data Analytics Notebook
+
+- Exploratory data analysis
+- Sentiment analysis
+- Feature engineering
+- Volatility analysis
+- ARMA, ARIMA and SARIMA forecasting
+- LSTM neural network
+- Model evaluation
+- Streaming analytics
+- YCSB benchmarking
+- Data visualisation
 
 ## Key Findings
 
-- Electricity demand exhibits daily and seasonal consumption patterns.
-- LSTM networks can learn temporal relationships from historical electricity demand.
-- GRU networks provide an alternative approach to multi-country time series forecasting.
-- Historical electricity demand can be used as an input for short-term forecasting.
-- Univariate forecasting models have limitations when predicting sudden demand changes.
-- Distributed computing architectures offer opportunities to extend the existing workflow to larger datasets.
+- MongoDB and MySQL provide complementary solutions for semi-structured and structured data storage.
+- Apache Spark supports scalable data processing and analytical transformations.
+- Social media sentiment provides additional context for understanding market behaviour.
+- Forecasting performance varies across companies and model architectures.
+- ARMA and SARIMA achieved the lowest statistical forecasting errors for different companies.
+- Database benchmarking highlights performance trade-offs between storage technologies.
+- Streaming analytics demonstrates the potential for processing continuously arriving data.
+- Interactive dashboards improve the accessibility and interpretation of analytical results.
 
 ## Project Limitations
 
-- Forecasting experiments were conducted in a single-machine environment.
-- Distributed storage and processing were investigated but not fully implemented in the forecasting pipeline.
-- Model training required significant computational resources.
-- The primary LSTM model excluded external variables such as weather and economic indicators.
-- Further validation is required to evaluate model generalisation and forecasting accuracy.
+- Stock prices are influenced by economic events and external financial factors that were not fully incorporated into the forecasting models.
+- Sentiment analysis was based on historical tweet data.
+- The forecasting horizon was limited to 1, 3 and 5 days.
+- Further evaluation is required to establish whether sentiment features improve forecasting accuracy.
+- Additional LSTM evaluation metrics are required for a complete comparison with statistical models.
+- Database benchmarking was conducted in a local experimental environment.
+- Streaming analytics used weather data rather than live financial market data.
 
 ## Future Improvements
 
-- Implement distributed data processing using Apache Spark.
-- Integrate Hadoop HDFS for scalable energy data storage.
-- Explore distributed neural network training.
-- Develop multivariate electricity demand forecasting models.
-- Incorporate weather and renewable energy generation data.
-- Evaluate Transformer-based forecasting architectures.
-- Perform additional hyperparameter optimisation.
-- Develop interactive electricity forecasting dashboards.
+- Integrate live stock market APIs.
+- Implement real-time financial sentiment analysis.
+- Incorporate additional economic and financial indicators.
+- Explore advanced deep learning architectures.
+- Improve forecasting model evaluation and hyperparameter optimisation.
+- Expand database benchmarking across different workloads.
+- Develop cloud-based distributed processing infrastructure.
+- Deploy the Streamlit dashboard online.
+- Extend forecasting to longer prediction horizons.
 
 ## Skills Demonstrated
 
 - Data Analytics
-- Time Series Analysis
-- Deep Learning
-- Neural Networks
-- Predictive Analytics
-- Electricity Demand Forecasting
+- Big Data Analytics
+- Data Engineering
+- Distributed Computing
+- Database Management
+- SQL and NoSQL
+- Exploratory Data Analysis
+- Data Cleaning and Wrangling
 - Feature Engineering
-- Data Preprocessing
-- Big Data Architecture
-- Data Visualisation
-- Python Programming
+- Natural Language Processing
+- Sentiment Analysis
+- Machine Learning
+- Deep Learning
+- Time Series Forecasting
+- Predictive Analytics
 - Model Evaluation
-- Linux and WSL
+- API Integration
+- Streaming Analytics
+- Database Performance Benchmarking
+- Data Visualisation
+- Interactive Dashboard Development
+- Python and SQL Programming
 
 ## Academic Context
 
@@ -336,7 +528,7 @@ These visualisations support the interpretation of complex time series data and 
 
 **Institution:** CCT College Dublin, Ireland
 
-**Semester:** Semester 2 – CA1
+**Semester:** Semester 2 – CA2
 
 **Year:** 2026
 
@@ -347,7 +539,19 @@ These visualisations support the interpretation of complex time series data and 
 
 **Original Academic Project Title:**
 
-Application of Distributed Computing and Neural Networks for Energy Data Analysis using Ireland Energy Dataset
+Big Data Analytics for Stock Market Forecasting Using Sentiment Analysis and Machine Learning
+
+## Project Repository
+
+[GitHub Repository](https://github.com/Chakuunaa/BD_ADA_CA2sem2)
+
+## References
+
+1. Apache Software Foundation. [Apache Spark Documentation](https://spark.apache.org/docs/latest/).
+2. MongoDB Inc. [MongoDB Documentation](https://www.mongodb.com/docs/).
+3. Oracle Corporation. [MySQL Documentation](https://dev.mysql.com/doc/).
+4. Box, G. E. P., Jenkins, G. M., Reinsel, G. C. and Ljung, G. M. (2015). *Time Series Analysis: Forecasting and Control*. 5th ed. Wiley.
+5. Hochreiter, S. and Schmidhuber, J. (1997). Long Short-Term Memory. *Neural Computation*, 9(8), pp. 1735–1780.
 
 ## Author
 
@@ -357,4 +561,4 @@ MSc in Data Analytics | Graphic Design | Data Visualisation
 
 ## Disclaimer
 
-This project was developed for academic and research purposes. The forecasting results are based on historical electricity demand data and the selected experimental methodology.
+This project was developed for academic and research purposes. The forecasting results are based on historical data and experimental models and should not be considered financial or investment advice.
