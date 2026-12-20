@@ -2,8 +2,6 @@
 
 ## Project Overview
 
-This project was developed as part of my MSc in Data Analytics at CCT College Dublin in 2026.
-
 The project investigates the application of deep learning and distributed computing architectures to electricity demand forecasting using historical European energy data.
 
 The primary focus is on predicting electricity demand in Ireland using Long Short-Term Memory (LSTM) neural networks. The project also explores multi-country electricity demand forecasting using Gated Recurrent Unit (GRU) networks and hybrid CNN-RNN architectures.
